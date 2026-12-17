@@ -4,7 +4,7 @@ export interface TokenResponse {
   access_token: string;
   token_type: "bearer";
   expires_in: number;
-  refresh_token?: string;
+  refresh_token?: string | null;
 }
 
 export interface RegisterRequest {
@@ -118,7 +118,7 @@ export interface AgentRunRequest {
   /** Controls whether UI surface events are emitted. Default: true. */
   emit_ui?: boolean;
   /** Per-run tool exclusions. */
-  tool_policy?: ToolPolicy;
+  tool_policy?: ToolPolicy | null;
 }
 
 export interface AgentTool {
@@ -738,22 +738,22 @@ export interface CreateOrgToolRequest {
   description: string;
   input_schema: Record<string, unknown>;
   /** Optional JSON Schema Draft7 for response structure (for SDK type inference). */
-  output_schema?: Record<string, unknown>;
+  output_schema?: Record<string, unknown> | null;
   webhook_url: string;
   webhook_method?: string;
-  auth_header_name?: string;
-  auth_header_value?: string;
+  auth_header_name?: string | null;
+  auth_header_value?: string | null;
   timeout_seconds?: number;
-  base_price_usdc?: number;
+  base_price_usdc?: number | null;
   tags?: string[];
 }
 
 export interface UpdateOrgToolRequest {
-  description?: string;
-  input_schema?: Record<string, unknown>;
+  description?: string | null;
+  input_schema?: Record<string, unknown> | null;
   /** Optional JSON Schema Draft7 for response structure. */
-  output_schema?: Record<string, unknown>;
-  webhook_url?: string;
+  output_schema?: Record<string, unknown> | null;
+  webhook_url?: string | null;
   auth_header_name?: string | null;
   auth_header_value?: string | null;
   timeout_seconds?: number | null;
@@ -824,19 +824,19 @@ export interface CreateMcpServerRequest {
   name: string;
   url: string;
   auth_type?: McpServerAuthType;
-  auth_token?: string;
-  auth_header_name?: string;
+  auth_token?: string | null;
+  auth_header_name?: string | null;
   timeout_seconds?: number;
 }
 
 export interface UpdateMcpServerRequest {
-  name?: string;
-  url?: string;
-  auth_type?: McpServerAuthType;
-  auth_token?: string;
-  auth_header_name?: string;
-  timeout_seconds?: number;
-  is_active?: boolean;
+  name?: string | null;
+  url?: string | null;
+  auth_type?: McpServerAuthType | null;
+  auth_token?: string | null;
+  auth_header_name?: string | null;
+  timeout_seconds?: number | null;
+  is_active?: boolean | null;
 }
 
 export interface McpToolDefinition {
@@ -1366,7 +1366,7 @@ export interface UpsertLlmConfigRequest {
    * - `string` — set a new BYOK key
    */
   api_key?: string | null;
-  api_base?: string;
+  api_base?: string | null;
   max_tokens?: number;
   temperature?: number;
   timeout_seconds?: number;
@@ -1411,7 +1411,7 @@ export interface ModelInfo {
 
 export interface ModelBenchmarksResponse {
   models: ModelInfo[];
-  updated_at: string;
+  updated_at?: string | null;
 }
 
 // ── A2A Delegation ───────────────────────────────────────────────────────────
