@@ -32,17 +32,14 @@ for (const tool of tools) {
 }
 ```
 
-The inventory may include:
-- Built-in Teardrop tools
-- Marketplace tools pinned through the legacy subscription routes (see
-  [Marketplace](marketplace.md))
+The inventory contains org-owned tools:
 - Custom webhook tools registered in your org (see [Tools & MCP Servers](tools-and-mcp.md))
 - MCP servers you've registered (see [Tools & MCP Servers](tools-and-mcp.md))
 
 This is an inventory, not a guarantee that a tool will be injected into or
 executed during a particular run, and it does not authorize payment. Billing
-is separate. A marketplace pin does not grant direct MCP access; direct
-`/tools/mcp` calls have their own authentication and billing requirements.
+is separate. Direct `/tools/mcp` calls have their own authentication and
+billing requirements.
 
 ## x402 On-chain Payments
 
@@ -121,7 +118,7 @@ const client = await TeardropClient.fromAgentCard(
 ---
 
 **See also:** [Memory](memory.md) for persistent per-org memory read during runs ·
-[Marketplace](marketplace.md) and [Tools & MCP Servers](tools-and-mcp.md) for extending
-agent capabilities · [Error Handling](error-handling.md) for `PaymentRequiredError` and
-retry patterns · [../spec/events.schema.json](../spec/events.schema.json) for the
-canonical SSE event schema · [../README.md](../README.md)
+[Tools & MCP Servers](tools-and-mcp.md) for extending agent capabilities ·
+[Error Handling](error-handling.md) for `PaymentRequiredError` and retry patterns ·
+[../spec/events.schema.json](../spec/events.schema.json) for the canonical SSE event
+schema · [../README.md](../README.md)

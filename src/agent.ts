@@ -55,7 +55,7 @@ export class AgentModule {
 
   /**
    * List all tools available to the agent.
-   * Returns platform, org, and marketplace tools with their source and access mode.
+   * Returns org-owned tools with their source and access mode.
    */
   async tools(): Promise<AgentTool[]> {
     const data = await this.http.request<unknown>("GET", "/agent/tools");

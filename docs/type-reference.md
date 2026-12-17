@@ -21,19 +21,17 @@ All request/response types are exported from `teardrop-sdk`.
 | `UsageSummary` | `usage.me()` |
 | `OrgLlmConfig`, `SetLlmConfigRequest` / `UpsertLlmConfigRequest`, `ProviderType`, `RoutingPreference` | `llm.*` |
 | `ModelBenchmarksResponse`, `ModelInfo`, `ModelPricing`, `ModelRunBenchmarks` | `models.benchmarks()`, `models.orgBenchmarks()` |
-| `Wallet`, `LinkWalletRequest` | `wallets.list()`, `wallets.link()` |
+| `Wallet`, `LinkWalletRequest`, `LinkWalletResponse` | `wallets.list()`, `wallets.link()` |
 | `AgentCard` | `getAgentCard()`, `TeardropClient.fromAgentCard()` |
 | `RunOutcomeRequest`, `RunOutcomeResponse`, `RunOutcomeRating` | `agent.setOutcome()` |
 | `ScheduledRunResultItem`, `ScheduledRunResultsResponse` | `schedules.runs()` |
 | `EventRunResultItem`, `EventRunResultsResponse` | `eventTriggers.runs()` |
 | `TelemetryCompletenessBySource`, `TelemetryCompletenessResponse` | `admin.getTelemetryCompleteness()`; sources include `api`, `schedule`, `trigger`, `a2a`, and `eval` |
+| `DiscoveryFunnelResponse`, `DiscoveryStageDay`, `MachineFunnelResponse` | `admin.getDiscoveryFunnel()`, `admin.getMachineFunnel()` |
 | `OrgTool`, `CreateOrgToolRequest`, `UpdateOrgToolRequest` | `tools.*` |
 | `TestWebhookRequest`, `TestWebhookResponse` | `tools.testWebhook()` |
 | `OrgMcpServer`, `CreateMcpServerRequest`, `UpdateMcpServerRequest`, `DiscoverMcpToolsResponse`, `McpToolDefinition`, `TestMcpToolRequest`, `TestMcpToolResponse` | `mcp.*` |
 | `MemoryEntry`, `StoreMemoryRequest` | `memory.*` |
-| `MarketplaceTool`, `MarketplaceSubscription`, `AuthorConfig`, `EarningsEntry`, `WithdrawRequest` | `marketplace.*` |
-| Marketplace author, catalog, earnings, import, feedback, and registration types, including `MarketplaceAgentRegistrationCheck`, `MarketplaceAgentRegistrationPreviewResponse`, `MarketplaceAgentRegistrationTestResponse` | `marketplace.*` |
-| `MarketplaceQuoteResponse`, `MarketplaceDelegationQuoteResponse` | `marketplace.quote()`, `marketplace.delegationQuote()` |
 | `AddTrustedAgentRequest`, `TrustedAgent` | `a2a.*` |
 | `AgentWallet` | `agentWallets.*` |
 | `OrgCredentialItem` / `OrgCredentialsEntry`, `OrgCredentialRegenerateResponse` / `RegenerateCredentialsResponse`, `OrgCredentialsResponse`, `OrgCredentialDisableResponse` | `credentials.*` |

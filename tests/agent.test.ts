@@ -454,17 +454,20 @@ describe("AgentModule.tools", () => {
   it("returns agent tools from envelope", async () => {
     const mockTools: AgentTool[] = [
       {
-        name: "platform/web_search",
+        qualified_name: "org/web_search",
+        name: "web_search",
+        display_name: "Web Search",
         description: "Search the web",
         input_schema: {},
-        source: "platform",
+        source: "org",
         access_mode: "included",
+        cost_usdc: 1000,
       },
     ];
     vi.mocked(http.request).mockResolvedValue({ tools: mockTools });
     const result = await agent.tools();
     expect(result).toHaveLength(1);
-    expect(result[0].name).toBe("platform/web_search");
+    expect(result[0].name).toBe("web_search");
   });
 
   it("calls GET /agent/tools", async () => {

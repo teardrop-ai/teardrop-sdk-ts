@@ -8,10 +8,6 @@ import type {
   AdminMemoryListResponse,
   AdminMemoryPurgeResponse,
   AdminTopupResponse,
-  AdminWithdrawalActionResponse,
-  AdminWithdrawalListResponse,
-  CompleteWithdrawalRequest,
-  CompleteWithdrawalResponse,
   CreateClientCredentialsRequest,
   CreateClientCredentialsResponse,
   CreateOrgRequest,
@@ -20,24 +16,22 @@ import type {
   CreateUserResponse,
   OrgSpendingConfigResponse,
   OrgToolResponse,
-  MarketplaceSweepResponse,
   PendingSettlementsResponse,
   PossiblyDeliveredDelegationItem,
   ResolveA2ADelegationRequest,
   ResolveA2ADelegationResponse,
   RevenueSummaryResponse,
-  SettlementBalanceResponse,
   SettlementRetryResponse,
   SpendingConfigUpdate,
-  SweepStatusResponse,
   TelemetryCompletenessBySource,
   TelemetryCompletenessResponse,
+  DiscoveryFunnelResponse,
+  MachineFunnelResponse,
   ToolPricingDeleteResponse,
   ToolPricingOverrideRequest,
   ToolPricingOverrideResponse,
   TopupRequest,
   UsageSummary,
-  WithdrawalResetResponse,
   McpServerResponse,
 } from "./types";
 import { parseListResponse } from "./utils/parseListResponse";
@@ -233,71 +227,6 @@ export class AdminModule {
     );
   }
 
-  async completeWithdrawal(
-    withdrawalId: string,
-    data: CompleteWithdrawalRequest,
-  ): Promise<CompleteWithdrawalResponse> {
-    return this.http.request<CompleteWithdrawalResponse>(
-      "POST",
-      `/admin/marketplace/complete-withdrawal/${encodeURIComponent(withdrawalId)}`,
-      { body: data },
-    );
-  }
-
-  async processWithdrawal(
-    withdrawalId: string,
-  ): Promise<AdminWithdrawalActionResponse> {
-    return this.http.request<AdminWithdrawalActionResponse>(
-      "POST",
-      `/admin/marketplace/process-withdrawal/${encodeURIComponent(withdrawalId)}`,
-    );
-  }
-
-  async resetWithdrawal(withdrawalId: string): Promise<WithdrawalResetResponse> {
-    return this.http.request<WithdrawalResetResponse>(
-      "POST",
-      `/admin/marketplace/reset-withdrawal/${encodeURIComponent(withdrawalId)}`,
-    );
-  }
-
-  async getSettlementBalance(): Promise<SettlementBalanceResponse> {
-    return this.http.request<SettlementBalanceResponse>(
-      "GET",
-      "/admin/marketplace/settlement-balance",
-    );
-  }
-
-  async sweepMarketplace(): Promise<MarketplaceSweepResponse> {
-    return this.http.request<MarketplaceSweepResponse>(
-      "POST",
-      "/admin/marketplace/sweep",
-    );
-  }
-
-  async retrySweep(withdrawalId: string): Promise<WithdrawalResetResponse> {
-    return this.http.request<WithdrawalResetResponse>(
-      "POST",
-      `/admin/marketplace/sweep-retry/${encodeURIComponent(withdrawalId)}`,
-    );
-  }
-
-  async getSweepStatus(): Promise<SweepStatusResponse> {
-    return this.http.request<SweepStatusResponse>(
-      "GET",
-      "/admin/marketplace/sweep-status",
-    );
-  }
-
-  async listWithdrawals(params?: {
-    org_id?: string;
-  }): Promise<AdminWithdrawalListResponse> {
-    return this.http.request<AdminWithdrawalListResponse>(
-      "GET",
-      "/admin/marketplace/withdrawals",
-      { params: { org_id: params?.org_id } },
-    );
-  }
-
   async listOrgMcpServers(orgId: string): Promise<McpServerResponse[]> {
     return this.http.request<McpServerResponse[]>(
       "GET",
@@ -329,6 +258,26 @@ export class AdminModule {
     return this.http.request<TelemetryCompletenessResponse>(
       "GET",
       "/admin/telemetry/completeness",
+      { params: { days: params?.days } },
+    );
+  }
+
+  async getDiscoveryFunnel(params?: {
+    days?: number;
+  }): Promise<DiscoveryFunnelResponse> {
+    return this.http.request<DiscoveryFunnelResponse>(
+      "GET",
+      "/admin/telemetry/discovery-funnel",
+      { params: { days: params?.days } },
+    );
+  }
+
+  async getMachineFunnel(params?: {
+    days?: number;
+  }): Promise<MachineFunnelResponse> {
+    return this.http.request<MachineFunnelResponse>(
+      "GET",
+      "/admin/telemetry/machine-funnel",
       { params: { days: params?.days } },
     );
   }

@@ -37,10 +37,10 @@ When billing is disabled or no pricing rule is configured, `pricing.pricing` is
 const history = await client.billing.history({ limit: 50 });
 const invoices = await client.billing.invoices({ limit: 20 });
 const invoice = await client.billing.invoice(runId);
-// → { run_id, tokens_in, tokens_out, tool_calls, total_usdc, settled_at }
+// → { id, run_id, tokens_in, tokens_out, tool_calls, tool_names, duration_ms, cost_usdc, platform_fee_usdc, settlement_tx, settlement_status, created_at, thread_id }
 
 const credits = await client.billing.creditHistory({ operation: "topup" });
-// → { items: [{ id, amount_usdc, operation, balance_usdc_after, reason, created_at }, ...], next_cursor }
+// → { items: [{ id, org_id, amount_usdc, operation, balance_usdc_after, reason, created_at }, ...], next_cursor }
 ```
 
 ## Admin Charge Reconciliation
@@ -125,6 +125,5 @@ await client.billing.deleteSpendLimit("principal-id");
 
 ---
 
-**See also:** [Marketplace](marketplace.md) for author earnings/withdrawals (a separate
-balance from org billing) · [Error Handling](error-handling.md) for `PaymentRequiredError`
+**See also:** [Error Handling](error-handling.md) for `PaymentRequiredError`
 · [../README.md](../README.md)

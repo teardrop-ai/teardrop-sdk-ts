@@ -30,5 +30,4 @@ try {
 ---
 
 **See also:** [Agent Runs](agent-runs.md) for `PaymentRequiredError` retry-with-payment
-flow · [Marketplace](marketplace.md) for `PaymentRequiredError` during subscribed tool
-calls · [../README.md](../README.md)
+flow · [../README.md](../README.md)

@@ -80,13 +80,19 @@ describe("BillingModule.invoices", () => {
   it("returns paginated page from envelope", async () => {
     const items: Invoice[] = [
       {
+        id: "inv-1",
         run_id: "r1",
         tokens_in: 100,
         tokens_out: 50,
         tool_calls: 2,
-        total_usdc: 0.001,
-        breakdown: [{ item: "llm", amount_usdc: 0.001 }],
-        settled_at: "2026-01-01T00:00:00Z",
+        tool_names: ["web_search"],
+        duration_ms: 1200,
+        cost_usdc: 1000,
+        platform_fee_usdc: 100,
+        settlement_tx: "0xabc",
+        settlement_status: "settled",
+        created_at: "2026-01-01T00:00:00Z",
+        thread_id: "t1",
       },
     ];
     vi.mocked(http.request).mockResolvedValue({
@@ -121,10 +127,11 @@ describe("BillingModule.creditHistory", () => {
     const items: CreditHistoryEntry[] = [
       {
         id: "ch-1",
+        org_id: "org-1",
         amount_usdc: 10,
         operation: "topup",
         balance_usdc_after: 100,
-        reason: null,
+        reason: "manual topup",
         created_at: "2026-01-01T00:00:00Z",
       },
     ];

@@ -29,8 +29,6 @@ const TOOL: OrgTool = {
   has_auth: false,
   timeout_seconds: 30,
   is_active: true,
-  publish_as_mcp: false,
-  marketplace_description: null,
   base_price_usdc: null,
   category: "",
   tags: [],

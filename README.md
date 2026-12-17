@@ -42,7 +42,6 @@ Detailed guides live in [docs/](docs/), one file per resource module:
 | [Authentication](docs/authentication.md) | `client.auth`, `client.credentials` | Login methods, SIWE, registration, invites, token refresh, M2M credentials |
 | [Agent Runs](docs/agent-runs.md) | `client.agent` | SSE streaming, tool policy, event types, `collectText`, agent card |
 | [Memory](docs/memory.md) | `client.memory` | Org-scoped persistent memory read during runs |
-| [Marketplace](docs/marketplace.md) | `client.marketplace` | Browse, subscribe, publish, and earn on shared agent tools |
 | [Tools & MCP Servers](docs/tools-and-mcp.md) | `client.tools`, `client.mcp` | Org-private webhook tools and external MCP server registration |
 | [Billing & Usage](docs/billing-and-usage.md) | `client.billing`, `client.usage` | Balance, pricing, invoices, Stripe/USDC top-ups, usage summaries |
 | [LLM Configuration & Models](docs/llm-and-models.md) | `client.llm`, `client.models` | Provider/model routing, BYOK, benchmark-driven model selection |
@@ -104,8 +103,6 @@ export TEARDROP_TEST_SECRET="your-password"
 # Agent-wallet mutation requires a supported configured chain.
 # export TEARDROP_TEST_ALLOW_AGENT_WALLET_MUTATION="1"
 # export TEARDROP_TEST_AGENT_WALLET_CHAIN_ID="84532"
-# Marketplace subscription tests automatically select the first healthy
-# community tool from the catalog; no tool-specific fixture is required.
 # MCP tests require a real reachable Streamable HTTP endpoint.
 # export TEARDROP_TEST_MCP_URL="https://mcp.example.com/mcp"
 # export TEARDROP_TEST_MCP_TOOL="tool_name"

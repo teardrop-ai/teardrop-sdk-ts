@@ -122,14 +122,17 @@ export interface AgentRunRequest {
 }
 
 export interface AgentTool {
-  /** Qualified tool name (e.g. "platform/web_search" or "org/my_tool"). */
+  /** Qualified tool name (e.g. "org/my_tool"). */
+  qualified_name: string;
   name: string;
+  display_name: string;
   description: string;
   input_schema: Record<string, unknown>;
-  /** Origin of the tool. */
-  source: "platform" | "org" | "marketplace";
-  /** Inventory access mode; `subscribed` is the legacy label for an org marketplace pin. */
-  access_mode: "included" | "subscribed";
+  /** Tool source; the API reports org-owned tools. */
+  source: "org";
+  /** Inventory access mode; inclusion does not guarantee executability. */
+  access_mode: "included";
+  cost_usdc: number;
 }
 
 export interface AgentDecisionRecord {
@@ -200,11 +203,6 @@ export type InvoiceListResponse = Page<Invoice>;
 
 /** Response from GET /billing/credit-history (cursor-paginated). */
 export type CreditHistoryResponse = Page<CreditHistoryEntry>;
-
-/** Response from GET /marketplace/subscriptions (flat envelope, not paginated). */
-export interface SubscriptionsResponse {
-  subscriptions: MarketplaceSubscription[];
-}
 
 export interface RunStartedEvent {
   event: "RUN_STARTED";
@@ -339,8 +337,8 @@ export interface CreateScheduledRunRequest {
   prompt: string;
   interval_seconds: number;
   callback_url?: string | null;
-  /** "x" requires the X broadcast feature to be enabled server-side. */
-  callback_format?: "json" | "text" | "x";
+  /** Delivery format for run results sent to callback_url. */
+  callback_format?: "json" | "text";
   first_run_at?: string | null;
 }
 
@@ -350,8 +348,8 @@ export interface UpdateScheduledRunRequest {
   interval_seconds?: number | null;
   enabled?: boolean | null;
   callback_url?: string | null;
-  /** "x" requires the X broadcast feature to be enabled server-side. */
-  callback_format?: "json" | "text" | "x" | null;
+  /** Delivery format for run results sent to callback_url. */
+  callback_format?: "json" | "text" | null;
 }
 
 export interface ScheduledRunItem {
@@ -364,7 +362,7 @@ export interface ScheduledRunItem {
   interval_seconds: number;
   enabled: boolean;
   callback_url: string | null;
-  callback_format?: "json" | "text" | "x";
+  callback_format?: "json" | "text";
   next_run_at: string;
   last_run_at: string | null;
   consecutive_failures: number;
@@ -722,8 +720,6 @@ export interface OrgToolResponse {
   has_auth: boolean;
   timeout_seconds: number;
   is_active: boolean;
-  publish_as_mcp: boolean;
-  marketplace_description: string | null;
   base_price_usdc: number | null;
   category: string;
   tags: string[];
@@ -748,8 +744,6 @@ export interface CreateOrgToolRequest {
   auth_header_name?: string;
   auth_header_value?: string;
   timeout_seconds?: number;
-  publish_as_mcp?: boolean;
-  marketplace_description?: string;
   base_price_usdc?: number;
   tags?: string[];
 }
@@ -760,14 +754,12 @@ export interface UpdateOrgToolRequest {
   /** Optional JSON Schema Draft7 for response structure. */
   output_schema?: Record<string, unknown>;
   webhook_url?: string;
-  webhook_method?: string;
-  auth_header_name?: string;
-  auth_header_value?: string;
-  timeout_seconds?: number;
-  is_active?: boolean;
-  publish_as_mcp?: boolean;
-  marketplace_description?: string;
-  base_price_usdc?: number;
+  auth_header_name?: string | null;
+  auth_header_value?: string | null;
+  timeout_seconds?: number | null;
+  is_active?: boolean | null;
+  category?: "" | "defi" | "search" | "data" | "communication" | "utility" | null;
+  base_price_usdc?: number | null;
   tags?: string[] | null;
 }
 
@@ -910,6 +902,13 @@ export interface WalletItem {
 
 export type Wallet = WalletItem;
 
+/** Response returned when linking a wallet; omits list-only fields. */
+export interface LinkWalletResponse {
+  id: string;
+  address: string;
+  chain_id: number;
+}
+
 export interface WalletDeletedResponse {
   status: "deleted";
 }
@@ -993,21 +992,28 @@ export interface BillingHistoryItem {
 export type BillingHistoryEntry = BillingHistoryItem;
 
 export interface Invoice {
+  id: string;
   run_id: string;
   tokens_in: number;
   tokens_out: number;
   tool_calls: number;
-  total_usdc: number;
-  breakdown: Array<{ item: string; amount_usdc: number }>;
-  settled_at: string;
+  tool_names: string[];
+  duration_ms: number;
+  cost_usdc: number;
+  platform_fee_usdc: number;
+  settlement_tx: string;
+  settlement_status: string;
+  created_at: string;
+  thread_id: string;
 }
 
 export interface CreditHistoryEntry {
   id: string;
+  org_id: string;
   amount_usdc: number;
-  operation: "debit" | "topup";
+  operation: string;
   balance_usdc_after: number;
-  reason: string | null;
+  reason: string;
   created_at: string;
 }
 
@@ -1072,329 +1078,6 @@ export interface UsageSummary {
   total_tokens_out: number;
   total_tool_calls: number;
   total_duration_ms: number;
-}
-
-// ── Marketplace ──────────────────────────────────────────────────────────────
-
-export interface MarketplaceToolSummary {
-  name: string;
-  qualified_name: string;
-  tool_name: string;
-  display_name: string;
-  description: string;
-  short_description: string;
-  input_schema: Record<string, unknown>;
-  /** Declared JSON Schema for the tool's output. */
-  output_schema?: Record<string, unknown> | null;
-  cost_usdc: number;
-  tool_type: string;
-  category: string;
-  total_calls: number;
-  reputation_score: number;
-  success_rate: number;
-  unique_caller_count?: number | null;
-  health_status: string;
-  is_healthy: boolean;
-  author: string;
-  author_slug: string;
-}
-
-export type MarketplaceTool = MarketplaceToolSummary;
-
-/** Per-tool public quality metrics served from `/.well-known/reputation.json`. */
-export interface PublicToolReputation {
-  qualified_tool_name: string;
-  reputation_score: number;
-  success_rate: number;
-  sample_size: number;
-  confidence: number;
-  freshness: number;
-  average_latency_ms: number;
-  unique_caller_count?: number | null;
-}
-
-/** Public aggregate quality metrics for active marketplace tools. */
-export interface PublicReputationResponse {
-  schema_version: string;
-  generated_at: string | null;
-  methodology_url: string;
-  tools: PublicToolReputation[];
-}
-
-export interface MarketplaceCatalogResponse {
-  tools: MarketplaceToolSummary[];
-  next_cursor: string | null;
-}
-
-export interface MarketplaceAuthorProfileResponse {
-  org_slug: string;
-  org_name: string;
-  tool_count: number;
-  total_calls: number;
-  tools: MarketplaceToolSummary[];
-  next_cursor?: string | null;
-}
-
-export interface MarketplaceCatalogDetailResponse {
-  tool: MarketplaceToolSummary;
-}
-
-export interface MarketplaceAuthorConfigResponse {
-  org_id: string;
-  settlement_wallet: string | null;
-  created_at: string | null;
-  updated_at: string | null;
-}
-
-export type AuthorConfig = MarketplaceAuthorConfigResponse;
-
-export interface MarketplaceBalanceResponse {
-  org_id: string;
-  balance_usdc: number;
-  pending_usdc?: number;
-}
-
-export interface MarketplaceEarningEntry {
-  id: string;
-  tool_name: string;
-  total_cost_usdc: number;
-  caller_org_id: string;
-  author_share_usdc: number;
-  platform_share_usdc: number;
-  status: string;
-  created_at: string;
-}
-
-export type EarningsEntry = MarketplaceEarningEntry;
-
-export interface MarketplaceEarningsResponse {
-  earnings: MarketplaceEarningEntry[];
-  next_cursor: string | null;
-}
-
-export interface MarketplaceEarningsByToolEntry {
-  tool_name: string;
-  total_calls: number;
-  total_amount_usdc: number;
-  total_author_share_usdc: number;
-  pending_author_share_usdc: number;
-  settled_author_share_usdc: number;
-  total_platform_share_usdc: number;
-}
-
-export interface MarketplaceEarningsByToolResponse {
-  tools: MarketplaceEarningsByToolEntry[];
-}
-
-export interface MarketplaceImportPreviewRequest {
-  server_id: string;
-  tool_names?: string[] | null;
-}
-
-export interface MarketplaceImportPreviewError {
-  remote_tool_name: string;
-  status_code: number;
-  error: string;
-}
-
-export interface ImportPreviewSchemaStatus {
-  input: string;
-  output: string;
-}
-
-export interface ImportPreviewDroppedFeatures {
-  input?: string[];
-  output?: string[];
-}
-
-export interface MarketplaceImportPreviewTool {
-  remote_tool_name: string;
-  proposed_name: string;
-  description: string;
-  marketplace_description: string;
-  input_schema: Record<string, unknown>;
-  output_schema: Record<string, unknown>;
-  schema_status: ImportPreviewSchemaStatus;
-  dropped_schema_features: ImportPreviewDroppedFeatures;
-  name_adjusted: boolean;
-  name_collision_resolved: boolean;
-  quota_exceeded: boolean;
-  publishable: boolean;
-  suggested_base_price_usdc: number;
-  category?: string;
-  warnings?: string[];
-}
-
-export interface MarketplaceImportPreviewResponse {
-  server_id: string;
-  slots_remaining: number;
-  can_publish: boolean;
-  tools: MarketplaceImportPreviewTool[];
-  errors: MarketplaceImportPreviewError[];
-  blockers?: string[];
-}
-
-export type MarketplaceToolCategory =
-  | ""
-  | "defi"
-  | "search"
-  | "data"
-  | "communication"
-  | "utility";
-
-export interface MarketplaceImportPublishToolRequest {
-  remote_tool_name: string;
-  name: string;
-  description: string;
-  category?: MarketplaceToolCategory;
-  base_price_usdc?: number;
-  marketplace_description?: string | null;
-  input_schema?: Record<string, unknown> | null;
-  output_schema?: Record<string, unknown> | null;
-}
-
-export interface MarketplaceImportPublishRequest {
-  server_id: string;
-  tools: MarketplaceImportPublishToolRequest[];
-}
-
-export interface MarketplaceImportPublishedTool {
-  id: string;
-  name: string;
-  org_id: string;
-  publish_as_mcp: boolean;
-  base_price_usdc: number;
-  mcp_server_id?: string | null;
-  mcp_tool_name?: string | null;
-}
-
-export interface MarketplaceImportPublishCreatedItem {
-  remote_tool_name: string;
-  tool: MarketplaceImportPublishedTool;
-}
-
-export interface MarketplaceImportPublishError {
-  remote_tool_name: string;
-  name: string;
-  status_code: number;
-  error: string;
-}
-
-export interface MarketplaceImportPublishResponse {
-  server_id: string;
-  created: MarketplaceImportPublishCreatedItem[];
-  errors: MarketplaceImportPublishError[];
-}
-
-export interface RunFeedbackRequest {
-  run_id: string;
-  rating: RunOutcomeRating;
-  comment?: string;
-}
-
-export interface RunFeedbackResponse {
-  id: string;
-  run_id: string;
-  qualified_tool_name: string;
-  rating: RunOutcomeRating;
-  created_at: string;
-}
-
-// ── Marketplace Agent Directory & Quotes ────────────────────────────────────
-
-/** Register (or update) the org's A2A agent endpoint for marketplace discovery. */
-export interface MarketplaceAgentRegistrationRequest {
-  agent_url: string;
-}
-
-export interface MarketplaceAgentRegistrationResponse {
-  org_id: string;
-  agent_url: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface MarketplaceAgentRegistrationCheck {
-  name: string;
-  detail: string;
-  status: "pass" | "warn" | "fail";
-}
-
-export interface MarketplaceAgentRegistrationPreviewResponse {
-  registrable: boolean;
-  /** Error a registration PUT would return; null when registrable. */
-  detail?: string | null;
-  agent_url?: string | null;
-  price_per_task_usdc?: number | null;
-}
-
-export interface MarketplaceAgentRegistrationTestResponse {
-  passed: boolean;
-  checks: MarketplaceAgentRegistrationCheck[];
-  agent_url?: string | null;
-}
-
-/** Public summary of a registered marketplace agent. */
-export interface MarketplaceAgentSummary {
-  org_slug: string;
-  org_name: string;
-  agent_url: string;
-  agent_card_url: string;
-  message_endpoint: string;
-  catalog_endpoint: string;
-  tool_count: number;
-  reputation_score?: number | null;
-  success_rate?: number | null;
-  sample_size?: number | null;
-  confidence?: number | null;
-  unique_caller_count?: number | null;
-  is_stale?: boolean | null;
-  last_event_at?: string | null;
-  /** UTC timestamp when the organization first registered its A2A endpoint. */
-  registered_at?: string | null;
-}
-
-/** Cursor-paginated public agent directory. */
-export interface MarketplaceAgentDirectoryResponse {
-  agents: MarketplaceAgentSummary[];
-  next_cursor?: string | null;
-}
-
-/** Public summary of a marketplace author org. */
-export interface MarketplaceAuthorSummary {
-  org_slug: string;
-  org_name: string;
-  tool_count: number;
-  total_calls: number;
-}
-
-/** Cursor-paginated public author index. */
-export interface MarketplaceAuthorIndexResponse {
-  authors: MarketplaceAuthorSummary[];
-  next_cursor?: string | null;
-}
-
-/** Atomic-USDC price quote for a marketplace tool. */
-export interface MarketplaceQuoteResponse {
-  qualified_name: string;
-  price_usdc: number;
-  source: "override" | "marketplace";
-  /** ISO 8601 advisory expiry matching the active pricing-cache TTL. */
-  expires_at: string;
-  currency?: "USDC";
-}
-
-/** Deterministic default per-delegation charge quote (public endpoint). */
-export interface MarketplaceDelegationQuoteResponse {
-  currency?: "USDC";
-  /** Global per-delegation cost cap in atomic USDC. */
-  max_cost_usdc: number;
-  /** Platform fee on delegations in basis points. */
-  platform_fee_bps: number;
-  /** Cap plus platform fee, in atomic USDC. */
-  effective_max_charge_usdc: number;
-  /** ISO 8601 advisory expiry matching the active pricing-cache TTL. */
-  expires_at: string;
 }
 
 // ── Admin ───────────────────────────────────────────────────────────────────
@@ -1571,6 +1254,27 @@ export interface DiscoveryFunnelResponse {
   x402_discovery_hits?: number;
 }
 
+/** Admin telemetry for machine-provisioned orgs and x402 conversion. */
+export interface MachineFunnelResponse {
+  window_days: number;
+  settled_calls?: number;
+  anonymous_settled_calls?: number;
+  org_bound_settled_calls?: number;
+  failed_calls?: number;
+  settlement_attempts?: number;
+  unique_anonymous_payers?: number;
+  converted_payers?: number;
+  repeat_payers?: number;
+  repeat_payer_gate?: boolean;
+  repeat_payer_rate?: number | null;
+  settlement_failure_rate?: number | null;
+  wallet_conversion_rate?: number | null;
+  settled_revenue_usdc?: number;
+  siwe_orgs_provisioned?: number;
+  x402_orgs_provisioned?: number;
+  machine_orgs_provisioned?: number;
+}
+
 export interface ReconciliationCheckResponse {
   name: string;
   source_rows: number;
@@ -1587,69 +1291,6 @@ export interface ChargeReconciliationResponse {
   legacy_revenue_usdc: number;
   ledger_revenue_usdc: number;
   ledger_mcp_revenue_usdc: number;
-}
-
-export interface AdminWithdrawalItem {
-  id: string;
-  org_id: string;
-  amount_usdc: number;
-  wallet: string;
-  status: string;
-  created_at: string;
-  settled_at?: string | null;
-}
-
-export interface AdminWithdrawalListResponse {
-  withdrawals: AdminWithdrawalItem[];
-}
-
-export interface AdminWithdrawalActionResponse {
-  id: string;
-  org_id: string;
-  amount_usdc: number;
-  status: string;
-}
-
-export interface CompleteWithdrawalRequest {
-  tx_hash: string;
-}
-
-export interface CompleteWithdrawalResponse {
-  status: "completed";
-  tx_hash: string;
-}
-
-export interface WithdrawalResetResponse {
-  status: "pending";
-  id: string;
-}
-
-export interface SettlementBalanceResponse {
-  account: string;
-  address: string;
-  chain_id: number;
-  balance_usdc: number;
-}
-
-export interface MarketplaceSweepResponse {
-  processed: number;
-}
-
-export interface SweepStatusItem {
-  id: string;
-  org_id: string;
-  amount_usdc: number;
-  status: string;
-  sweep_attempt_count: number;
-  created_at: string;
-  last_sweep_error?: string | null;
-  next_sweep_at?: string | null;
-}
-
-export interface SweepStatusResponse {
-  pending: SweepStatusItem[];
-  in_flight: SweepStatusItem[];
-  exhausted: SweepStatusItem[];
 }
 
 export interface AdminMemoryItem {
@@ -1683,60 +1324,6 @@ export interface TelemetryCompletenessBySource {
 export interface TelemetryCompletenessResponse {
   window_days: number;
   sources: TelemetryCompletenessBySource[];
-}
-
-export interface WithdrawRequest {
-  amount_usdc: number;
-}
-
-export interface MarketplaceWithdrawalResponse {
-  id: string;
-  org_id: string;
-  amount_usdc: number;
-  wallet: string;
-  status: string;
-  created_at: string;
-}
-
-export interface MarketplaceWithdrawalHistoryItem {
-  id: string;
-  amount_usdc: number;
-  wallet: string;
-  status: string;
-  tx_hash: string | null;
-  settled_at: string | null;
-  created_at: string;
-}
-
-export interface MarketplaceWithdrawalsListResponse {
-  withdrawals: MarketplaceWithdrawalHistoryItem[];
-  next_cursor: string | null;
-}
-
-export interface MarketplaceSubscriptionItem {
-  id: string;
-  qualified_tool_name: string;
-  subscribed_at: string;
-}
-
-export interface MarketplaceSubscriptionResponse {
-  id: string;
-  org_id: string;
-  qualified_tool_name: string;
-  is_active: boolean;
-  subscribed_at: string;
-}
-
-/** Legacy name for a response describing an org-level marketplace tool pin. */
-export type MarketplaceSubscription = MarketplaceSubscriptionResponse;
-
-export interface MarketplaceSubscriptionListResponse {
-  subscriptions: MarketplaceSubscriptionItem[];
-}
-
-export interface UnsubscribeResponse {
-  status: "unsubscribed";
-  subscription_id: string;
 }
 
 // ── LLM Config ───────────────────────────────────────────────────────────────

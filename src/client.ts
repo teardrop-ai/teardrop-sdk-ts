@@ -11,7 +11,6 @@ import { WalletsModule } from "./wallets";
 import { AgentWalletsModule } from "./agentWallets";
 import { BillingModule } from "./billing";
 import { UsageModule } from "./usage";
-import { MarketplaceModule } from "./marketplace";
 import { LlmModule } from "./llmConfig";
 import { ModelsModule } from "./models";
 import { A2AModule } from "./a2a";
@@ -70,7 +69,6 @@ export class TeardropClient {
   readonly agentWallets: AgentWalletsModule;
   readonly billing: BillingModule;
   readonly usage: UsageModule;
-  readonly marketplace: MarketplaceModule;
   readonly llm: LlmModule;
   readonly models: ModelsModule;
   readonly a2a: A2AModule;
@@ -101,7 +99,6 @@ export class TeardropClient {
     this.agentWallets = new AgentWalletsModule(this.http);
     this.billing = new BillingModule(this.http);
     this.usage = new UsageModule(this.http);
-    this.marketplace = new MarketplaceModule(this.http);
     this.llm = new LlmModule(this.http);
     this.models = new ModelsModule(this.http);
     this.a2a = new A2AModule(this.http);

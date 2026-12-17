@@ -32,9 +32,7 @@ if (runHistory.next_cursor != null) {
 ```
 
 `callback_format` controls how run results are delivered to `callback_url`:
-`"json"` (default) or `"text"`. The `"x"` format (X broadcast sink) is only
-accepted when the X broadcast feature is enabled server-side; otherwise the
-server rejects the request.
+`"json"` (default) or `"text"`.
 
 ## Event Triggers
 

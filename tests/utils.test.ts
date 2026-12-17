@@ -1,11 +1,9 @@
 /**
- * Tests for utility functions: parseMcpToolName, parseMarketplaceToolName,
- * formatUsdc, and parseUsdc.
+ * Tests for utility functions: parseMcpToolName, formatUsdc, and parseUsdc.
  * Mirrors TestParseMcpToolName in test_mcp_servers.py.
  */
 import { describe, expect, it } from "vitest";
 import { formatUsdc, parseUsdc } from "../src/utils/atomicUsdc";
-import { parseMarketplaceToolName } from "../src/utils/parseMarketplaceToolName";
 import { parseMcpToolName } from "../src/utils/parseMcpToolName";
 
 // ── parseMcpToolName ──────────────────────────────────────────────────────────
@@ -63,36 +61,6 @@ describe("parseMcpToolName", () => {
 
   it("returns isMcp=false for an empty string", () => {
     expect(parseMcpToolName("").isMcp).toBe(false);
-  });
-});
-
-// ── parseMarketplaceToolName ──────────────────────────────────────────────────
-
-describe("parseMarketplaceToolName", () => {
-  it("parses a valid qualified tool name", () => {
-    const result = parseMarketplaceToolName("acme/web_search");
-    expect(result.orgSlug).toBe("acme");
-    expect(result.toolName).toBe("web_search");
-  });
-
-  it("handles org slugs with hyphens", () => {
-    const result = parseMarketplaceToolName("my-org/some_tool");
-    expect(result.orgSlug).toBe("my-org");
-    expect(result.toolName).toBe("some_tool");
-  });
-
-  it("throws when there is no / separator", () => {
-    expect(() => parseMarketplaceToolName("no_slash_tool")).toThrow();
-  });
-
-  it("throws when the / is at the start (empty org slug)", () => {
-    expect(() => parseMarketplaceToolName("/tool_name")).toThrow();
-  });
-
-  it("uses the first / as separator — tool name may contain /", () => {
-    const result = parseMarketplaceToolName("acme/nested/tool");
-    expect(result.orgSlug).toBe("acme");
-    expect(result.toolName).toBe("nested/tool");
   });
 });
 

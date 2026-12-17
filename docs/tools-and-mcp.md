@@ -7,9 +7,7 @@
 ## Custom Webhook Tools
 
 Register custom webhook-backed tools for your org that the agent can call
-during runs. These are private to your organization and not shared on the
-marketplace (unless explicitly published). For comparison with marketplace
-tools and MCP servers, see [Marketplace vs. Custom Tools vs. MCP Servers](marketplace.md#marketplace-vs-custom-tools-vs-mcp-servers).
+during runs. These tools are private to your organization.
 
 ```typescript
 // Register
@@ -117,6 +115,5 @@ parseMcpToolName("web_search");
 
 ---
 
-**See also:** [Marketplace](marketplace.md) for the public, monetizable alternative and
-the full three-way comparison table · [Agent Runs](agent-runs.md) for how tools surface
-in `TOOL_CALL_START` / `TOOL_CALL_END` events · [../README.md](../README.md)
+**See also:** [Agent Runs](agent-runs.md) for how tools surface in
+`TOOL_CALL_START` / `TOOL_CALL_END` events · [../README.md](../README.md)

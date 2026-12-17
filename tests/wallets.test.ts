@@ -47,6 +47,24 @@ describe("WalletsModule.list", () => {
   });
 });
 
+describe("WalletsModule.link", () => {
+  let http: ReturnType<typeof makeMockHttp>;
+  let wallets: WalletsModule;
+
+  beforeEach(() => {
+    http = makeMockHttp();
+    wallets = new WalletsModule(http);
+  });
+
+  it("returns the link response and posts the SIWE proof", async () => {
+    const response = { id: "w-1", address: "0xabc", chain_id: 8453 };
+    vi.mocked(http.request).mockResolvedValue(response);
+    const body = { siwe_message: "message", siwe_signature: "signature" };
+    await expect(wallets.link(body)).resolves.toEqual(response);
+    expect(http.request).toHaveBeenCalledWith("POST", "/wallets/link", { body });
+  });
+});
+
 describe("WalletsModule.delete", () => {
   let http: ReturnType<typeof makeMockHttp>;
   let wallets: WalletsModule;

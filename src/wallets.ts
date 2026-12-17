@@ -1,6 +1,7 @@
 import type { HttpTransport } from "./transport";
 import type {
   LinkWalletRequest,
+  LinkWalletResponse,
   WalletItem,
   WalletDeletedResponse,
 } from "./types";
@@ -10,8 +11,8 @@ export class WalletsModule {
   constructor(private readonly http: HttpTransport) {}
 
   /** Link a wallet via SIWE proof. */
-  async link(data: LinkWalletRequest): Promise<WalletItem> {
-    return this.http.request<WalletItem>("POST", "/wallets/link", { body: data });
+  async link(data: LinkWalletRequest): Promise<LinkWalletResponse> {
+    return this.http.request<LinkWalletResponse>("POST", "/wallets/link", { body: data });
   }
 
   /** List all wallets linked to the current user. */

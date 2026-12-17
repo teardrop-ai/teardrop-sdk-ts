@@ -221,53 +221,6 @@ describe("AdminModule", () => {
     );
   });
 
-  it("runs marketplace withdrawal and settlement operations", async () => {
-    const completeBody = { tx_hash: "0x1234567890" };
-    vi.mocked(http.request).mockResolvedValue({ status: "completed" });
-    await admin.completeWithdrawal("withdrawal/1", completeBody);
-    expect(http.request).toHaveBeenCalledWith(
-      "POST",
-      "/admin/marketplace/complete-withdrawal/withdrawal%2F1",
-      { body: completeBody },
-    );
-    await admin.processWithdrawal("withdrawal/1");
-    expect(http.request).toHaveBeenCalledWith(
-      "POST",
-      "/admin/marketplace/process-withdrawal/withdrawal%2F1",
-    );
-    await admin.resetWithdrawal("withdrawal/1");
-    expect(http.request).toHaveBeenCalledWith(
-      "POST",
-      "/admin/marketplace/reset-withdrawal/withdrawal%2F1",
-    );
-    await admin.getSettlementBalance();
-    expect(http.request).toHaveBeenCalledWith(
-      "GET",
-      "/admin/marketplace/settlement-balance",
-    );
-    await admin.sweepMarketplace();
-    expect(http.request).toHaveBeenCalledWith(
-      "POST",
-      "/admin/marketplace/sweep",
-    );
-    await admin.retrySweep("withdrawal/1");
-    expect(http.request).toHaveBeenCalledWith(
-      "POST",
-      "/admin/marketplace/sweep-retry/withdrawal%2F1",
-    );
-    await admin.getSweepStatus();
-    expect(http.request).toHaveBeenCalledWith(
-      "GET",
-      "/admin/marketplace/sweep-status",
-    );
-    await admin.listWithdrawals({ org_id: "org-1" });
-    expect(http.request).toHaveBeenCalledWith(
-      "GET",
-      "/admin/marketplace/withdrawals",
-      { params: { org_id: "org-1" } },
-    );
-  });
-
   it("lists org MCP servers and memories, then purges memories", async () => {
     vi.mocked(http.request).mockResolvedValue([]);
     await admin.listOrgMcpServers("org/1");
@@ -317,6 +270,26 @@ describe("AdminModule", () => {
     expect(http.request).toHaveBeenCalledWith(
       "GET",
       "/admin/telemetry/completeness",
+      { params: { days: undefined } },
+    );
+  });
+
+  it("gets discovery and machine funnel telemetry with optional days filter", async () => {
+    const discovery = { window_days: 7, settled_calls: 3 };
+    vi.mocked(http.request).mockResolvedValue(discovery);
+    await expect(admin.getDiscoveryFunnel({ days: 14 })).resolves.toEqual(discovery);
+    expect(http.request).toHaveBeenCalledWith(
+      "GET",
+      "/admin/telemetry/discovery-funnel",
+      { params: { days: 14 } },
+    );
+
+    const machine = { window_days: 7, machine_orgs_provisioned: 2 };
+    vi.mocked(http.request).mockResolvedValue(machine);
+    await expect(admin.getMachineFunnel()).resolves.toEqual(machine);
+    expect(http.request).toHaveBeenCalledWith(
+      "GET",
+      "/admin/telemetry/machine-funnel",
       { params: { days: undefined } },
     );
   });
