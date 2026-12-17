@@ -38,7 +38,7 @@ jobs:
           git add -N spec/
           git diff --quiet -- spec/ && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Informational only — best-effort type-level diff of openapi.json to make
+      # Informational only; best-effort type-level diff of openapi.json to make
       # the PR easier to review than a raw JSON diff. Never allowed to fail the
       # job; events.schema.json is skipped since its plain JSON diff is already
       # readable (Pydantic-derived, clean field names, per-event dict shape).
@@ -56,7 +56,7 @@ jobs:
             echo "$DELIMITER"
           } >> "$GITHUB_OUTPUT"
 
-      # NOTE: no codegen step yet — src/*.ts is hand-written. This PR surfaces
+      # NOTE: no codegen step yet. src/*.ts is hand-written. This PR surfaces
       # the spec diff for a human/agent to manually update client code
       # against, until a real openapi-typescript/json-schema-to-typescript
       # codegen pipeline exists in this repo.
@@ -65,7 +65,7 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           commit-message: "chore: sync spec/ from Teardrop backend"
-          title: "🤖 chore(spec): backend spec changed — manual SDK update needed"
+          title: "🤖 chore(spec): backend spec changed, manual SDK update needed"
           body: |
             The Teardrop backend's `spec/openapi.json` and/or `spec/events.schema.json`
             changed on `main`. This repo has no codegen pipeline yet, so `src/*.ts`
@@ -82,7 +82,7 @@ jobs:
 
             **Review checklist:**
             - [ ] Re-check hand-curated JSDoc quirks in `src/types.ts` (e.g. `sub` vs
-                  `user_id`, `org_name` resolution) — a type diff won't flag these.
+                  `user_id`, `org_name` resolution). A type diff won't flag these.
             - [ ] Update affected resource classes in `src/*.ts` and their tests.
             - [ ] Confirm `events.schema.json` changes (see file diff in this PR) are
                   reflected in event-trigger types/handlers.

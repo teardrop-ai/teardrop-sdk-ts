@@ -1,4 +1,4 @@
-# LLM Configuration & Model Benchmarks — Provider Routing and Model Selection
+# LLM Configuration & Model Benchmarks: Provider Routing and Model Selection
 
 **Customize the agent's LLM provider/model, bring-your-own-key (BYOK), and compare model cost/latency benchmarks.**
 

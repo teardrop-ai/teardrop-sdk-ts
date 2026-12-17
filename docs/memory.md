@@ -1,4 +1,4 @@
-# Persistent Memory — Org-scoped Semantic Recall
+# Persistent Memory: Org-scoped Semantic Recall
 
 **Store and retrieve memory entries that the agent reads automatically during runs.**
 

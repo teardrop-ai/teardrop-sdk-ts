@@ -1,4 +1,4 @@
-# Authentication — Login, Registration, and Org Credentials
+# Authentication: Login, Registration, and Org Credentials
 
 **Credentials, tokens, invites, and machine-to-machine API keys for `teardrop-sdk`.**
 
@@ -25,7 +25,7 @@ const { nonce } = await client.auth.siweNonce();
 const message = buildSiweMessage({ nonce, ... });
 const signature = wallet.signMessage(message);
 
-// 3. Exchange for a JWT — stored automatically for subsequent calls
+// 3. Exchange for a JWT, stored automatically for subsequent calls
 await client.auth.login({ siwe_message: message, siwe_signature: signature });
 ```
 
@@ -119,7 +119,7 @@ const disabled = await client.credentials.disable(creds[0].client_id);
 // Rotate credentials and optionally set the new credential's scope
 const newCreds = await client.credentials.regenerate("publish");
 // → { client_id, client_secret, scope }
-// Store client_secret securely — it is not stored server-side
+// Store client_secret securely; it is not stored server-side
 ```
 
 `scope` is the credential's granted scope. A credential's `disabled_at` is

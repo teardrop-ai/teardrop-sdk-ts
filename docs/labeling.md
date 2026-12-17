@@ -1,4 +1,4 @@
-# Labeling — Definitions, Predictions, and Results
+# Labeling: Definitions, Predictions, and Results
 
 **Org-scoped labeling data for model evaluation and human-in-the-loop scoring.**
 

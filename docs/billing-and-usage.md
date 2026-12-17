@@ -1,4 +1,4 @@
-# Billing & Usage — Balance, Invoices, Top-ups, and Usage Summaries
+# Billing & Usage: Balance, Invoices, Top-ups, and Usage Summaries
 
 **Track org credit balance, pricing, invoice history, Stripe/USDC top-ups, and per-run usage.**
 
@@ -72,8 +72,8 @@ const resp = await client.billing.topupStripe({
   amount_cents: 1000,                            // $10.00 in cents
   return_url: "https://app.example.com/billing",
 });
-// resp.client_secret — pass to Stripe.js to confirm payment
-// resp.session_id   — use to poll status
+// resp.client_secret: pass to Stripe.js to confirm payment
+// resp.session_id: use to poll status
 
 const status = await client.billing.topupStripeStatus(resp.session_id);
 // → { status: "complete" | "open" | "expired", new_balance_fmt: "$15.00" }

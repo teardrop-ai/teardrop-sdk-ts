@@ -1,4 +1,4 @@
-# Agent Runs — Streaming Execution, Tool Inventory, and x402 Payments
+# Agent Runs: Streaming Execution, Tool Inventory, and x402 Payments
 
 **Async-generator SSE streaming for agent conversations, per-run tool policy, and the public agent discovery card.**
 

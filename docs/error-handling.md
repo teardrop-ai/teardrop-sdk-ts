@@ -1,4 +1,4 @@
-# Error Handling — Exception Hierarchy and Retry Patterns
+# Error Handling: Exception Hierarchy and Retry Patterns
 
 **All `teardrop-sdk` exceptions inherit from `TeardropError`, mapped 1:1 to HTTP status codes.**
 
@@ -8,12 +8,12 @@
 import {
   TeardropError,
   AuthenticationError,    // 401
-  PaymentRequiredError,   // 402 — .requirements, .accepts, .paymentHeader
+  PaymentRequiredError,   // 402: .requirements, .accepts, .paymentHeader
   ForbiddenError,         // 403
   NotFoundError,          // 404
   ConflictError,          // 409
   ValidationError,        // 422
-  RateLimitError,         // 429 — .retryAfter (seconds)
+  RateLimitError,         // 429: .retryAfter (seconds)
   GatewayError,           // 502 / 504
   TeardropApiError,       // all other non-2xx
 } from "teardrop-sdk";

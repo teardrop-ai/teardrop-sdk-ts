@@ -1,4 +1,4 @@
-# Type Reference — SDK Types by Method
+# Type Reference: SDK Types by Method
 
 **Index mapping exported TypeScript types to the client methods that produce or consume them.**
 

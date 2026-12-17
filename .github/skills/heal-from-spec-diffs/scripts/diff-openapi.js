@@ -14,7 +14,7 @@
  *     required fields (flags newly-required fields as breaking-for-responses)
  *   - with --events: added/removed SSE event names in events.schema.json
  *
- * Only Node builtins are used (fs, path, child_process) -- no npm install,
+ * Only Node builtins are used (fs, path, child_process); no npm install,
  * no devDependency, runs with the Node already required to work on this repo
  * (engines.node >= 18 per package.json).
  *
@@ -26,7 +26,7 @@
  *   --max-lines  cap output lines per section (default: 60)
  *
  * Limitations: schemas composed via allOf/$ref without inline "properties"
- * will show no property-level detail here -- fall back to a targeted
+ * will show no property-level detail here. Fall back to a targeted
  * `git diff <baseRef> -- spec/openapi.json` scoped with grep around the
  * schema name for those.
  */

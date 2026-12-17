@@ -77,7 +77,7 @@ Poll the status and terminal result of an asynchronous inbound task:
 
 ```typescript
 const status = await client.a2a.messageStatus("task-id");
-// → { status, result, ... } — shape depends on the task
+// → { status, result, ... }; shape depends on the task
 ```
 
 ### Admin: Possibly-Delivered Delegations

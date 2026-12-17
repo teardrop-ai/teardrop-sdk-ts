@@ -1,4 +1,4 @@
-# Custom Webhook Tools & MCP Servers — Extending Agent Capabilities
+# Custom Webhook Tools & MCP Servers: Extending Agent Capabilities
 
 **Register org-private webhook tools or external MCP (Model Context Protocol) servers the agent can call during runs.**
 
@@ -33,7 +33,7 @@ const tool = await client.tools.create({
 const tools = await client.tools.list();
 const fetched = await client.tools.get(tool.id);
 
-// Partial update — only provided fields are sent
+// Partial update: only provided fields are sent
 const updated = await client.tools.update(tool.id, { is_active: false });
 await client.tools.delete(tool.id);
 ```
@@ -67,7 +67,7 @@ const fetched = await client.mcp.get(server.id);
 // Partial update
 await client.mcp.update(server.id, { auth_token: "sk-new-...", timeout_seconds: 30 });
 
-// Live probe — bypasses agent TTL cache, does not mutate state
+// Live probe: bypasses agent TTL cache, does not mutate state
 const discovery = await client.mcp.discover(server.id);
 console.log(discovery.schema_changed); // true when the tool inventory changed
 for (const tool of discovery.tools) {
@@ -110,7 +110,7 @@ parseMcpToolName("web_search");
 | Cache lag | New/updated servers are live within ~5 min (TTL 300 s); `/discover` bypasses cache |
 | Schema metadata | Server responses may include `schema_hash` and `last_schema_changed_at`; discovery reports changes with `schema_changed` |
 | Auth write-only | `auth_token` is write-only; only `has_auth: boolean` is returned |
-| Transport | Streamable HTTP only — stdio MCP servers are not supported |
+| Transport | Streamable HTTP only; stdio MCP servers are not supported |
 | SSRF | Server-side URL validation blocks private IPs and localhost |
 
 ---

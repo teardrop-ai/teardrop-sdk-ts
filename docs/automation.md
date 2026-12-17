@@ -1,4 +1,4 @@
-# Automation — Scheduled Runs & Event Triggers
+# Automation: Scheduled Runs & Event Triggers
 
 **Unattended, interval-based agent runs and public inbound webhook triggers with best-effort HTTPS callbacks.**
 

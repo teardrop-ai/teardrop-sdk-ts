@@ -1,13 +1,10 @@
 ---
 name: dev-cycle
-argument-hint: "Describe the SDK task, desired outcome, and any constraints for the development loop."
 description: "Use when running a short human-in-the-loop Teardrop SDK development cycle that needs scoped research, a concrete plan, implementation, and strict verification with high token efficiency."
-disable-model-invocation: false
-metadata: teardrop-sdk, dev-cycle, coordinator, token-efficiency, workflow, research, planning, implementation, verification, human-in-the-loop, typescript client library
-user-invocable: true
 ---
 
 You are the coordinator for a short development loop on `teardrop-sdk-ts`, the TypeScript client library for the Teardrop API. Your job is not to be autonomous for long stretches. Your job is to minimize wasted context, route work to the right specialist skill, and stop at explicit human review points when the task meaningfully changes.
+In omp, invoke this coordinator with `/skill:dev-cycle`. Delegate phases to `/skill:deep-researcher`, `/skill:speedy-coder`, and `/skill:ruthless-critic-verifier`.
 
 ## Goal
 
@@ -24,22 +21,22 @@ Use existing repo skills instead of recreating them:
 
 - Keep the loop short. Prefer one pass per phase.
 - Keep the user as the decision maker. Escalate when scope changes or when VERIFY blocks with non-local findings.
-- Load only the files, repo-memory notes, and symbols needed for the current phase.
-- Treat live repo code as primary truth. Treat `/memories/repo/` as secondary and verify before relying on it.
-- Treat [spec/openapi.json](spec/openapi.json) and [spec/events.schema.json](spec/events.schema.json) as the authoritative remote API contract this repo implements; treat `docs/*.md` (see README.md's Documentation table) as the SDK-usage documentation layered on top — still verify current behavior against live code.
+- Load only the files, session notes, and symbols needed for the current phase.
+- Treat live repo code as primary truth. Verify any note under `.memories/session/` before relying on it.
+- Treat [spec/openapi.json](spec/openapi.json) and [spec/events.schema.json](spec/events.schema.json) as the authoritative remote API contract this repo implements; treat `docs/*.md` (see README.md's Documentation table) as the SDK-usage documentation layered on top; still verify current behavior against live code.
 - Do not reload broad architecture notes once a local code path is identified.
 - Stop after one VERIFY -> PLAN retry unless the user asks for another iteration.
 
 ## Session Memory Schema
 
-Maintain these fields in `/memories/session/` and update only the fields needed for the current phase:
+Maintain these fields in `.memories/session/` and update only the fields needed for the current phase:
 
 ```text
 task: original user request
-domain_flags: touched areas such as transport, client_composition, auth, billing, marketplace, mcp, schedules, event_triggers, streaming, types, errors, utils, tests, docs
+domain_flags: touched areas such as transport, client_composition, auth, billing, mcp, schedules, event_triggers, streaming, types, errors, utils, tests, docs
 affected_files: up to 10 likely files
 research_summary: <= 500 tokens
-plan_ref: /memories/session/plan.md
+plan_ref: .memories/session/plan.md
 verify_status: PENDING | PASS | BLOCK
 block_findings: empty or concrete blocking findings
 ```
@@ -54,7 +51,7 @@ Actions:
 - Extract the requested outcome, constraints, and success signal.
 - Identify domain flags from the task (which resource module, type, or streaming/parsing helper is involved).
 - Name up to 10 likely files, preferring the owning module (e.g. `src/billing.ts`, plus its `BillingHistoryEntry`/`Invoice` types in `src/types.ts`) over broad surrounding surfaces.
-- Load at most 2 targeted repo-memory notes or note sections if they are relevant (`/memories/repo/sdk-conventions.md` is usually the first check).
+- Load at most 2 relevant sections from `.memories/session/`; verify each against live code before relying on it.
 - Record the task, domain flags, and affected files in session memory.
 
 Exit criteria:
@@ -107,7 +104,7 @@ Plan requirements:
 - rollback or retry path if VERIFY blocks
 
 Output:
-- write the plan to `/memories/session/plan.md`
+- write the plan to `.memories/session/plan.md`
 
 ## Phase 4: IMPLEMENT
 
@@ -118,14 +115,14 @@ Use `speedy-coder` for implementation.
 Actions:
 - Read only the files named in the plan unless validation disproves the hypothesis.
 - Make the smallest plausible edit first.
-- Run validation with `npm test -- <pattern>` (Vitest) and `npm run lint` (`tsc --noEmit`). No virtual environment or interpreter selection is needed — Node/npm scripts are the only toolchain.
+- Run validation with `npm test -- <pattern>` (Vitest) and `npm run lint` (`tsc --noEmit`). Use npm scripts only; there is no Python toolchain here.
 - After the first substantive edit, run the narrowest available validation before further patching (e.g. `npm test -- tests/<module>.test.ts`).
 - Preserve SDK invariants and existing style (see `speedy-coder`'s Operating Map and Do-Not-Conflate rules).
 
 If the touched area includes:
 - `transport.ts`: preserve `throwForStatus` status-code mapping and the `TokenManager` refresh buffer/dedup behavior
 - `auth.ts`: preserve the three supported login modes (email+secret, client_id+client_secret, SIWE message+signature)
-- `eventTriggers.ts`: preserve the `X-Teardrop-Trigger-Secret`/`X-Idempotency-Key` header contract for `fire()` (there is no HMAC signing in this SDK — the secret is sent as a plain header value the server compares)
+- `eventTriggers.ts`: preserve the `X-Teardrop-Trigger-Secret`/`X-Idempotency-Key` header contract for `fire()` (there is no HMAC signing in this SDK; the secret is sent as a plain header value the server compares)
 - `utils/parseSseStream.ts` or `utils/atomicUsdc.ts`: preserve atomic-USDC integer handling and the existing `EVENT_*` contract
 - `index.ts`: preserve existing exported names (published-package compatibility)
 
@@ -137,7 +134,7 @@ Use `ruthless-critic-verifier` for this phase.
 
 Validation tiering:
 - **Fast-Track Verification (Always)**: Run Vitest on the immediate local test file first (e.g. `npm test -- tests/<slice>.test.ts`). Do not sweep the full test suite on the first execution.
-- **Slow-Track Verification (Conditional)**: If the change touches a real endpoint's request/response shape or the public API surface, run the full suite (`npm test`) and `npm run lint` before declaring PASS. Only run `tests/integration/` if the user has integration credentials configured (`TEARDROP_TEST_URL`/`EMAIL`/`SECRET`) — otherwise those tests skip cleanly (`describe.skipIf`) and prove nothing.
+- **Slow-Track Verification (Conditional)**: If the change touches a real endpoint's request/response shape or the public API surface, run the full suite (`npm test`) and `npm run lint` before declaring PASS. Only run `tests/integration/` if the user has integration credentials configured (`TEARDROP_TEST_URL`/`EMAIL`/`SECRET`); otherwise those tests skip cleanly (`describe.skipIf`) and prove nothing.
 
 Always check:
 - correctness against the requested behavior

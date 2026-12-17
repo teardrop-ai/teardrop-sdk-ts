@@ -7,7 +7,7 @@ TypeScript SDK for the [Teardrop](https://teardrop.dev) AI agent API.
 ## Requirements
 
 - Node.js ≥ 18
-- TypeScript ≥ 5 (optional — the package ships `.d.ts` declarations)
+- TypeScript ≥ 5 (optional; the package ships `.d.ts` declarations)
 
 ## Install
 
@@ -57,8 +57,8 @@ Detailed guides live in [docs/](docs/), one file per resource module:
 
 The [docs/](docs/) guides describe SDK usage; the canonical API contracts are:
 
-- [spec/openapi.json](spec/openapi.json) — full REST endpoint schemas
-- [spec/events.schema.json](spec/events.schema.json) — SSE event schema for `client.agent.run()`
+- [spec/openapi.json](spec/openapi.json): full REST endpoint schemas
+- [spec/events.schema.json](spec/events.schema.json): SSE event schema for `client.agent.run()`
 
 ## Development
 
@@ -75,6 +75,22 @@ npm run build
 # Run tests
 npm test
 ```
+
+### Agent workflow (OMP)
+
+OMP loads project skills on demand. Invoke one with `/skill:<name>` or let the
+description match the task:
+
+- `/skill:dev-cycle`: scoped research, plan, implement, verify.
+- `/skill:deep-researcher`: read-only research against code, specs, and tests.
+- `/skill:speedy-coder`: implementation and refactoring.
+- `/skill:ruthless-critic-verifier`: strict review of code, plans, and research.
+- `/skill:heal-from-spec-diffs`: align the SDK with a changed backend spec.
+  Call this one by name; it is hidden from automatic use.
+
+Standing rules live in [AGENTS.md](AGENTS.md), and the rules subagents also
+receive are in [.omp/RULES.md](.omp/RULES.md). Phase state is kept under
+`.memories/session/`.
 
 ### Integration Tests
 

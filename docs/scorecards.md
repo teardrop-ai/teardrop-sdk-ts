@@ -1,4 +1,4 @@
-# Scorecards — Tasks, Leaderboards, and Scores
+# Scorecards: Tasks, Leaderboards, and Scores
 
 **Discover prediction tasks and inspect evaluation scores for individual subjects.**
 
